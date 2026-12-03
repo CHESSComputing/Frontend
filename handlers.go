@@ -491,7 +491,7 @@ func PostProvenanceHandler(c *gin.Context) {
 	}
 
 	// prepare http writer
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 
 	// insert provenance record
 	rurl := fmt.Sprintf("%s/dataset", srvConfig.Config.Services.DataBookkeepingURL)
@@ -1220,7 +1220,7 @@ func PostRecordHandler(c *gin.Context) {
 	}
 
 	// prepare http writer
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 
 	// insert provenance record
 	rurl := fmt.Sprintf("%s", srvConfig.Config.Services.MetaDataURL)
@@ -1384,7 +1384,7 @@ func GonexusValidateHandler(c *gin.Context) {
 		return
 	}
 	// get metadata record for given did
-	_httpReadRequest.GetToken()
+	_httpReadRequest.GetUserToken(rec.User)
 	rurl := fmt.Sprintf("%s/record?did=%s", srvConfig.Config.Services.MetaDataURL, rec.Did)
 	resp, err := _httpReadRequest.Get(rurl)
 	if err != nil {
@@ -1485,7 +1485,7 @@ func NotesHandler(c *gin.Context) {
 		c.Data(http.StatusBadRequest, "text/html; charset=utf-8", []byte(header()+content+footer()))
 	}
 	// send data to ELogService
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 
 	// insert provenance record
 	rurl := fmt.Sprintf("%s/update", srvConfig.Config.Services.ELogServiceURL)
@@ -2305,7 +2305,7 @@ func MetaTmplSubmitHandler(c *gin.Context) {
 		return
 	}
 	rec["user"] = user
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 	rurl := fmt.Sprintf("%s/tmpl/submit/record", srvConfig.Config.Services.MetaDataURL)
 	data, err := json.Marshal(rec)
 	resp, err := _httpWriteRequest.Post(rurl, "application/json", bytes.NewBuffer(data))
@@ -2453,7 +2453,7 @@ func UserUploadHandler(c *gin.Context, mrec services.MetaRecord, updateMetadata 
 	provRecord := provenanceRecord(mrec)
 
 	// prepare http writer
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 
 	// insert provenance record
 	rurl := fmt.Sprintf("%s/provenance", srvConfig.Config.Services.DataBookkeepingURL)
@@ -2482,7 +2482,7 @@ func UserUploadHandler(c *gin.Context, mrec services.MetaRecord, updateMetadata 
 		murl := srvConfig.Config.Services.UserMetaDataURL
 		if srvConfig.Config.Services.UserMetaDataURL != "" {
 			// we have dedicated user metadata service, so let's inject it over there
-			if e := updateUserMetaData(did, val); e != nil {
+			if e := updateUserMetaData(user, did, val); e != nil {
 				log.Printf("WARNING: unable to post to %s, error=%v", murl, e)
 			} else {
 				log.Printf("INFO: sucessfully uploaded user metadata record to %s", murl)
@@ -2554,7 +2554,7 @@ func MetaUploadHandler(c *gin.Context, mrec services.MetaRecord, updateMetadata 
 	tmpl := server.MakeTmpl(StaticFs, "Upload")
 
 	// prepare http writer
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 
 	// place request to MetaData service
 	rurl := fmt.Sprintf("%s", srvConfig.Config.Services.MetaDataURL)
@@ -3207,7 +3207,7 @@ func TmplRecordUpdateHandler(c *gin.Context) {
 
 // TmplRecordHandler handles updates of tmp records
 func TmplRecordHandler(c *gin.Context, action string) {
-	_, err := getUser(c)
+	user, err := getUser(c)
 	if err != nil {
 		LoginHandler(c)
 		return
@@ -3261,7 +3261,7 @@ func TmplRecordHandler(c *gin.Context, action string) {
 		handleError(c, http.StatusBadRequest, msg, err)
 		return
 	}
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 	rurl := fmt.Sprintf("%s/tmpl/record?label=%s", srvConfig.Config.Services.MetaDataURL, label)
 	var resp *http.Response
 	if action == "update" {
@@ -3298,7 +3298,7 @@ func TmplRecordDeleteHandler(c *gin.Context) {
 		LoginHandler(c)
 		return
 	}
-	_httpDeleteRequest.GetToken()
+	_httpDeleteRequest.GetUserToken(user)
 	did := c.PostForm("did")
 	btr := c.PostForm("btr")
 	label := c.PostForm("label")
@@ -3523,7 +3523,7 @@ func AmendRecordHandler(c *gin.Context) {
 			rec["user"] = user
 		}
 		// update meta-data record
-		err := updateMetadataRecord(did, rec)
+		err := updateMetadataRecord(user, did, rec)
 		if err != nil {
 			content = fmt.Sprintf("Record %s update fails with error=%v", did, err)
 			template = "error.tmpl"
@@ -3587,7 +3587,7 @@ func SyncFormHandler(c *gin.Context) {
 		return
 	}
 	// insert sync record
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 	rurl := fmt.Sprintf("%s/record", srvConfig.Config.Services.SyncServiceURL)
 	resp, err := _httpWriteRequest.Post(rurl, "application/json", bytes.NewBuffer(data))
 	if err != nil || resp.StatusCode != 200 {

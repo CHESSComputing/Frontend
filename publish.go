@@ -192,7 +192,7 @@ func updateMetaDataDOI(user, did, schema, license, doiProvider, doi, doiLink str
 		mrec := services.MetaRecord{Schema: schema, Record: rec}
 
 		// prepare http writer
-		_httpWriteRequest.GetToken()
+		_httpWriteRequest.GetUserToken(user)
 
 		// place request to MetaData service to update record with doi info
 		rurl := fmt.Sprintf("%s", srvConfig.Config.Services.MetaDataURL)

@@ -258,9 +258,9 @@ func findMetadataRecordsViaSpec(did string, spec map[string]any) ([]map[string]a
 }
 
 // helper function to update metadata record
-func updateMetadataRecord(did string, rec map[string]any) error {
+func updateMetadataRecord(user, did string, rec map[string]any) error {
 	// obtain valid token for write request
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 	schema := recValue(rec, "schema")
 	mrec := services.MetaRecord{Schema: schema, Record: rec}
 	// serialize data record

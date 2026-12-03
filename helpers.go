@@ -1009,7 +1009,7 @@ func makeProvenanceLinks(dids []string) []string {
 }
 
 // helper function to update UserMetaData
-func updateUserMetaData(did string, val any) error {
+func updateUserMetaData(user, did string, val any) error {
 	var rec map[string]any
 	var mrec map[string]any
 	switch v := val.(type) {
@@ -1036,7 +1036,7 @@ func updateUserMetaData(did string, val any) error {
 	if err != nil {
 		return fmt.Errorf("[Frontend.main.updateUserMetaData] json.Marshal error: %w", err)
 	}
-	_httpWriteRequest.GetToken()
+	_httpWriteRequest.GetUserToken(user)
 	resp, err := _httpWriteRequest.Post(rurl, "application/json", bytes.NewBuffer(data))
 	if err != nil {
 		return fmt.Errorf("[Frontend.main.updateUserMetaData] _httpWriteRequest.Post error: %w", err)
