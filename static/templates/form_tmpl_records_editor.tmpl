@@ -135,6 +135,19 @@ setTimeout(function() {
 
 {{end}}
 
+{{if .VoiceTemplates}}
+<div style="width:400px">
+  <h3>🎙️Voice templates</h3>
+  <form method="get" action="{{.VoiceTemplatesServiceUrl}}/create" class="pick">
+    <select name="template" id="tplSelect" aria-label="Voice templates" required>
+      <option value="" selected disabled>Choose voice template…</option>
+      {{range .VoiceTemplates}}<option value="{{.}}">{{.}}</option>{{end}}
+    </select>
+    <button class="button button-small button-primary" type="submit">Open</button>
+  </form>
+</div>
+{{end}}
+
   </article>
 </section>
 

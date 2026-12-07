@@ -1590,6 +1590,10 @@ func TmplRecordsFormHandler(c *gin.Context) {
 	}
 	tmpl["SkipKeys"] = skipKeys
 	tmpl["Records"] = records
+	if srvConfig.Config.VoiceTemplateServiceURL != "" {
+		tmpl["VoiceTemplatesServiceUrl"] = srvConfig.Config.VoiceTemplateServiceURL
+		tmpl["VoiceTemplates"] = utils.ListPatternFiles(srvConfig.Config.VoiceTemplateService.TemplatesDir, ".json")
+	}
 	content := server.TmplPageWithFuncs(
 		StaticFs, formTmpl, tmpl,
 		func(t *template.Template) *template.Template {
