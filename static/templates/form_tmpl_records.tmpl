@@ -170,8 +170,10 @@ setTimeout(function() {
 <hr/>
 
 {{if .VoiceTemplates}}
+You may use FOXDEN Voice template service to dicdate your template records from one of the
+available tempaltes:
 <div style="width:400px">
-  <h3>🎙️Voice templates</h3>
+  <h3>Voice templates</h3>
   <form method="get" action="{{.VoiceTemplatesServiceUrl}}/create" class="pick">
     <select name="template" id="tplSelect" aria-label="Voice templates" required>
       <option value="" selected disabled>Choose a template…</option>

@@ -59,9 +59,23 @@ setTimeout(function() {
     <div class="column column-2">
       <b>BTR:</b> {{index $record "btr"}}
     </div>
+{{if ne .VoiceTemplatesServiceUrl ""}}
+    <div class="column column-6">
+      <b>Label:</b> {{index $record "label"}}
+    </div>
+    <div class="column column-1">
+      <button
+          type="button"
+          class="button button-small button-very-light-foxden"
+          onclick="voiceRecord({{$idx}}, this)">
+          Voice
+      </button>
+    </div>
+{{else}}
     <div class="column column-7">
       <b>Label:</b> {{index $record "label"}}
     </div>
+{{end}}
     <div class="column column-1">
       <button
           type="button"
@@ -136,16 +150,24 @@ setTimeout(function() {
 {{end}}
 
 {{if .VoiceTemplates}}
-<div style="width:400px">
-  <h3>🎙️Voice templates</h3>
+  <h3>Voice templates</h3>
   <form method="get" action="{{.VoiceTemplatesServiceUrl}}/create" class="pick">
-    <select name="template" id="tplSelect" aria-label="Voice templates" required>
-      <option value="" selected disabled>Choose voice template…</option>
-      {{range .VoiceTemplates}}<option value="{{.}}">{{.}}</option>{{end}}
-    </select>
-    <button class="button button-small button-primary" type="submit">Open</button>
+  <div class="grid">
+    <div class="column column-9">
+      You may use FOXDEN Voice template service to dictate your template records from one of the
+      available templates. This feature only works on Chrome, Safari, and Edge browsers
+    </div>
+    <div class="column column-2">
+      <select name="template" id="tplSelect" aria-label="Voice templates" required>
+        <option value="" selected disabled>Choose voice template…</option>
+        {{range .VoiceTemplates}}<option value="{{.}}">{{.}}</option>{{end}}
+      </select>
+    </div>
+    <div class="column column-1">
+      <button class="button button-small button-secondary" type="submit">Open</button>
+    </div>
+  </div>
   </form>
-</div>
 {{end}}
 
   </article>
@@ -159,6 +181,22 @@ setTimeout(function() {
 // also means a page with many records doesn't pay the editor-init cost
 // for records the user never opens.
 const jsonEditors = {};
+
+function voiceRecord(idx, button) {
+    const record = document.getElementById('record-data-' + idx);
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = "{{.VoiceTemplatesServiceUrl}}/create";
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "record"; // Update this field name to match what your Go handler expects
+    input.value = record.value;
+
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+}
 
 function toggleRecord(idx, button) {
     const record = document.getElementById('record-' + idx);
